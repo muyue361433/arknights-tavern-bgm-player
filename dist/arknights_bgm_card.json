@@ -2,13 +2,13 @@
   "spec": "chara_card_v2",
   "spec_version": "2.0",
   "data": {
-    "name": "罗德岛BGM播放器测试卡",
-    "description": "集成明日方舟动态音乐播放器（96 首精选曲库、9 大场景池、流式首行预隐藏正则与十区世界书）的测试与模板角色卡。",
+    "name": "明日方舟动态音乐播放器",
+    "description": "集成《明日方舟》96 首精选曲库、9 大场景池、十区按需扩展世界书、流式防闪折叠正则与酒馆助手播放器脚本的成品模板卡；可直接开聊试听，也可将卡内的世界书、局部正则与角色脚本加载到任意方舟角色卡中复用。",
     "personality": "",
     "scenario": "罗德岛本舰及泰拉各地的剧情演绎舞台。",
     "first_mes": "夜色低垂，舰桥的指示灯在暗处平稳明灭。空气中流淌着熟悉的白噪音，今天想去哪一片区域看看？",
     "mes_example": "",
-    "creator_notes": "由 scripts/build_character_card.py 自动打包：内含局部正则、酒馆助手角色脚本与绑定世界书，导入即可直接使用。",
+    "creator_notes": "含《明日方舟》动态音乐播放器完整三件套（十区世界书 + 4 条局部正则 + 酒馆助手角色脚本）。需先安装并启用「酒馆助手（JS-Slash-Runner）」，导卡时请允许角色卡脚本与局部正则；外部音频直链请求域名：muyue361433.github.io（可在右下角悬浮窗替换为自定义静态源）。",
     "system_prompt": "",
     "post_history_instructions": "",
     "tags": [
@@ -112,10 +112,10 @@
         ],
         "variables": {}
       },
-      "world": "罗德岛BGM播放器测试卡 · BGM世界书"
+      "world": "明日方舟动态音乐播放器 · BGM世界书"
     },
     "character_book": {
-      "name": "罗德岛BGM播放器测试卡 · BGM世界书",
+      "name": "明日方舟动态音乐播放器 · BGM世界书",
       "entries": [
         {
           "id": 0,

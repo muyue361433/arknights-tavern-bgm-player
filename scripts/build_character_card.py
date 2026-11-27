@@ -7,6 +7,7 @@ import base64
 import copy
 import json
 import struct
+import zipfile
 import zlib
 from pathlib import Path
 from typing import Any
@@ -127,12 +128,12 @@ def build_base_card(char_name: str) -> dict[str, Any]:
         "spec_version": "2.0",
         "data": {
             "name": char_name,
-            "description": "集成明日方舟动态音乐播放器（96 首精选曲库、9 大场景池、流式首行预隐藏正则与十区世界书）的测试与模板角色卡。",
+            "description": "集成《明日方舟》96 首精选曲库、9 大场景池、十区按需扩展世界书、流式防闪折叠正则与酒馆助手播放器脚本的成品模板卡；可直接开聊试听，也可将卡内的世界书、局部正则与角色脚本加载到任意方舟角色卡中复用。",
             "personality": "",
             "scenario": "罗德岛本舰及泰拉各地的剧情演绎舞台。",
             "first_mes": "夜色低垂，舰桥的指示灯在暗处平稳明灭。空气中流淌着熟悉的白噪音，今天想去哪一片区域看看？",
             "mes_example": "",
-            "creator_notes": "由 scripts/build_character_card.py 自动打包：内含局部正则、酒馆助手角色脚本与绑定世界书，导入即可直接使用。",
+            "creator_notes": "含《明日方舟》动态音乐播放器完整三件套（十区世界书 + 4 条局部正则 + 酒馆助手角色脚本）。需先安装并启用「酒馆助手（JS-Slash-Runner）」，导卡时请允许角色卡脚本与局部正则；外部音频直链请求域名：muyue361433.github.io（可在右下角悬浮窗替换为自定义静态源）。",
             "system_prompt": "",
             "post_history_instructions": "",
             "tags": ["Arknights", "BGM", "TavernHelper"],
@@ -191,7 +192,7 @@ def merge_card_components(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="一键将世界书、局部正则与酒馆助手脚本打包进角色卡 PNG/JSON")
-    parser.add_argument("--name", default="罗德岛BGM播放器测试卡", help="新卡角色名（注入已有卡且不传时保留原名）")
+    parser.add_argument("--name", default="明日方舟动态音乐播放器", help="新卡角色名（注入已有卡且不传时保留原名）")
     parser.add_argument("--base-png", type=Path, default=None, help="可选：现有角色卡 PNG 底图或已导出卡，在此基础上增量更新组件")
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--stem", default="arknights_bgm_card")
@@ -258,6 +259,27 @@ def main() -> None:
 
     print(f"Wrote {out_json} ({out_json.stat().st_size} bytes)")
     print(f"Wrote {out_png} ({out_png.stat().st_size} bytes) | worldbook={wb_count} regex={rx_count} scripts={sc_count}")
+
+    if not args.base_png:
+        three_piece_zip = args.out_dir / "arknights_bgm_three_piece.zip"
+        with zipfile.ZipFile(three_piece_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.write(DEFAULT_WORLDBOOK, "worldbook_tavern.json")
+            zf.write(DEFAULT_REGEX, "regex_bgm_hide.json")
+            zf.write(DEFAULT_HELPER_SCRIPT, "tavern_helper_script.json")
+            zf.write(ROOT_DIR / "tavern" / "player_script.js", "player_script.js")
+            zf.write(ROOT_DIR / "tavern" / "README.md", "README.md")
+
+        shell_kit_zip = args.out_dir / "generic_bgm_shell_kit.zip"
+        with zipfile.ZipFile(shell_kit_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.write(ROOT_DIR / "tavern" / "player_template.js", "tavern/player_template.js")
+            zf.write(DEFAULT_REGEX, "tavern/regex_bgm_hide.json")
+            zf.write(ROOT_DIR / "scripts" / "build_tavern_bundle.py", "scripts/build_tavern_bundle.py")
+            zf.write(ROOT_DIR / "scripts" / "build_character_card.py", "scripts/build_character_card.py")
+            zf.write(ROOT_DIR / "scripts" / "audit_bundle.py", "scripts/audit_bundle.py")
+            zf.write(ROOT_DIR / "docs" / "通用壳子与工作流指南.md", "docs/通用壳子与工作流指南.md")
+
+        print(f"Wrote {three_piece_zip} ({three_piece_zip.stat().st_size} bytes)")
+        print(f"Wrote {shell_kit_zip} ({shell_kit_zip.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

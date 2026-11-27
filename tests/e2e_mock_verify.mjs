@@ -961,7 +961,7 @@ async function runLiveCheck(baseUrl) {
     // 1. 检查全局调试器是否已导入或自动注入，并定位测试卡
     const preEnv = await evalPage(`(() => {
       const ctx = SillyTavern.getContext();
-      const idx = ctx.characters.findIndex((c) => c.name.includes('罗德岛BGM播放器测试卡') || (c.avatar || '').includes('罗德岛BGM'));
+      const idx = ctx.characters.findIndex((c) => c.name.includes('明日方舟动态音乐播放器') || c.name.includes('罗德岛BGM播放器测试卡') || (c.avatar || '').includes('罗德岛BGM'));
       const ch = idx >= 0 ? ctx.characters[idx] : null;
       const allowedRegex = ctx.extensionSettings?.character_allowed_regex || [];
       return {

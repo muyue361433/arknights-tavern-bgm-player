@@ -36,9 +36,9 @@
 2. 导入角色卡时，请允许启用角色卡自带的 **局部正则** 与 **角色脚本**。
 
 ### 导入与使用提示
-- **开箱测试卡**：直接把仓库里的 [dist/arknights_bgm_card.png](../dist/arknights_bgm_card.png)（或 `.json`）拖进酒馆导入即可开聊（默认卡内包含一段罗德岛舰桥的空白测试舞台，以及全部 11 条世界书、4 条局部正则和内嵌 96 首曲目的播放器脚本）。
+- **成品模板卡**：直接把仓库里的 [dist/arknights_bgm_card.png](../dist/arknights_bgm_card.png)（或 `.json`）拖进酒馆导入即可开聊（卡内包含一段罗德岛舰桥的开场舞台，以及全部 11 条世界书、4 条局部正则和内嵌 96 首曲目的播放器脚本；也可以直接把 [dist/arknights_bgm_three_piece.zip](../dist/arknights_bgm_three_piece.zip) 里的三件套分别导入你自己的方舟卡）。
 - **关于浏览器自动播放拦截**：刚刷新酒馆网页、还没有点击过页面任何位置时，如果第一楼自动触发切歌，浏览器安全策略会拦住出声并在小胶囊上给出提示；此时点击一下页面或点小胶囊上的播放键即可解除拦截。
-- **关于音源与更换音频源地址**：成卡默认指向作者公开托管在 GitHub Pages 的静态音频仓（96 首高质量 MP3，约 498 MB）。如果部分网络环境直连较慢，可以展开右下角悬浮窗，在底部「静态音频仓 Base URL」输入框里填入你自己的静态仓或本地静态目录地址并点击 **应用**（配置会保存在当前浏览器中）。
+- **关于音源与更换音频源地址**：成卡默认指向作者公开托管在 GitHub Pages 的静态音频仓（96 首高质量 MP3，约 498 MB，第三方请求域名为 `muyue361433.github.io`）。如果部分网络环境直连较慢，可以展开右下角悬浮窗，在底部「静态音频仓 Base URL」输入框里填入你自己的静态仓或本地静态目录地址并点击 **应用**（配置会保存在当前浏览器中）。
 
 ---
 
@@ -49,7 +49,7 @@
 ```bash
 python scripts/build_character_card.py --base-png 你的方舟角色卡.png
 ```
-执行后会在 `dist/` 下生成合卡成品 `arknights_bgm_card.png` 与 `arknights_bgm_card.json`（不传 `--base-png` 则生成默认的罗德岛测试卡）。
+执行后会在 `dist/` 下生成合卡成品 `arknights_bgm_card.png` 与 `arknights_bgm_card.json`（不传 `--base-png` 则重新生成默认的成品模板卡与发布压缩包）。
 
 ### 方式二：手动导入三件套
 1. 在 SillyTavern 导入 `worldbook/worldbook_tavern.json`，并绑定为角色卡主世界书。
