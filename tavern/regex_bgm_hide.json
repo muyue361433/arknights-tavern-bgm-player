@@ -1,0 +1,70 @@
+[
+  {
+    "id": "ak-bgm-fold-rich-0001",
+    "scriptName": "方舟BGM · 本家折叠音轨条（富信息）",
+    "findRegex": "/^[\\s\\r\\n]*<bgm\\s+mode=\"([a-z]+)\"\\s+pool=\"([^\"]*)\"\\s+tag=\"([^\"]*)\">([\\s\\S]*?)<\\/bgm>[\\s\\r\\n]*/i",
+    "replaceString": "<details class=\"ak-bgm-fold ak-bgm-$1\" style=\"margin:0 0 10px 0;background:rgba(16,20,27,0.88);border:1px solid rgba(140,165,195,0.22);border-left:3px solid #22bbff;border-radius:2px 6px 6px 2px;color:#dbe4ee;font-size:12px;line-height:1.45;\"><summary class=\"ak-bgm-summary\" style=\"list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;user-select:none;\"><span class=\"ak-bgm-left\" style=\"display:flex;align-items:center;gap:7px;min-width:0;\"><span class=\"ak-bgm-prefix\" style=\"font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;letter-spacing:0.06em;color:#56c8ff;flex-shrink:0;\">PRTS ♪</span><span class=\"ak-bgm-name\" style=\"font-weight:600;color:#f3f7fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">$4</span></span><span class=\"ak-bgm-right\" style=\"display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:11px;color:#8fa0b5;\"><span class=\"ak-bgm-pool-chip\" style=\"padding:1px 6px;border-radius:3px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);\">$2</span><span class=\"ak-bgm-arrow\" style=\"font-size:10px;opacity:0.75;\">▾</span></span></summary><div class=\"ak-bgm-detail\" style=\"padding:6px 10px 7px 10px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:#9aa7b8;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;\"><span>场景：$2</span><span style=\"opacity:0.45;\">|</span><span>档案：$3</span></div></details>\n",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "ak-bgm-fold-plain-0002",
+    "scriptName": "方舟BGM · 本家折叠音轨条（原始标签兜底）",
+    "findRegex": "/^[\\s\\r\\n]*<bgm(?:\\s+[^>]*)?>([\\s\\S]*?)<\\/bgm>[\\s\\r\\n]*/i",
+    "replaceString": "<details class=\"ak-bgm-fold ak-bgm-ambient\" style=\"margin:0 0 10px 0;background:rgba(16,20,27,0.88);border:1px solid rgba(140,165,195,0.22);border-left:3px solid #22bbff;border-radius:2px 6px 6px 2px;color:#dbe4ee;font-size:12px;line-height:1.45;\"><summary class=\"ak-bgm-summary\" style=\"list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;user-select:none;\"><span class=\"ak-bgm-left\" style=\"display:flex;align-items:center;gap:7px;min-width:0;\"><span class=\"ak-bgm-prefix\" style=\"font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:10px;letter-spacing:0.06em;color:#56c8ff;flex-shrink:0;\">PRTS ♪</span><span class=\"ak-bgm-name\" style=\"font-weight:600;color:#f3f7fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\">$1</span></span><span class=\"ak-bgm-right\" style=\"display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:11px;color:#8fa0b5;\"><span class=\"ak-bgm-arrow\" style=\"font-size:10px;opacity:0.75;\">▾</span></span></summary><div class=\"ak-bgm-detail\" style=\"padding:6px 10px 7px 10px;border-top:1px solid rgba(255,255,255,0.08);font-size:11px;color:#9aa7b8;\">音轨指令：$1</div></details>\n",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "ak-bgm-stream-prehide-0001",
+    "scriptName": "方舟BGM · 顶端标签流式预隐藏",
+    "findRegex": "/^[\\s\\r\\n]*<bgm(?:\\s+[^\\n<]*)?(?:>[^\\n<]{0,120})?(?:\\r?\\n|$)/i",
+    "replaceString": "",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": true,
+    "promptOnly": false,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  },
+  {
+    "id": "ak-bgm-prompt-strip-0001",
+    "scriptName": "方舟BGM · 提示词剔除历史标签",
+    "findRegex": "/^[\\s\\r\\n]*<bgm(?:\\s+[^>]*)?>[\\s\\S]*?<\\/bgm>[\\s\\r\\n]*/gi",
+    "replaceString": "",
+    "trimStrings": [],
+    "placement": [
+      2
+    ],
+    "disabled": false,
+    "markdownOnly": false,
+    "promptOnly": true,
+    "runOnEdit": true,
+    "substituteRegex": 0,
+    "minDepth": null,
+    "maxDepth": null
+  }
+]

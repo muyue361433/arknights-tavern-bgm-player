@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>明日方舟酒馆音乐播放器 · 伪造 AI 输出测试台</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      height: 100vh;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      border-right: 1px solid #242c37;
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 12px 16px;
+      background: #161b22;
+      border-bottom: 1px solid #242c37;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      background: #161b22;
+      border: 1px solid #2a3340;
+      border-radius: 10px;
+      padding: 10px 14px;
+      max-width: 92%;
+    }
+    .msg.user { align-self: flex-end; border-color: #2f557f; background: #142235; }
+    .msg.assistant { align-self: flex-start; }
+    .msg-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      color: #8b949e;
+      margin-bottom: 6px;
+    }
+    .msg-actions { display: flex; gap: 6px; }
+    .msg-body { white-space: pre-wrap; line-height: 1.6; font-size: 13px; }
+    .raw-tag {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #79c0ff;
+      background: rgba(56, 139, 253, 0.1);
+      padding: 3px 6px;
+      border-radius: 4px;
+    }
+    .controls {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button {
+      background: #21262d;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    button:hover { background: #30363d; border-color: #56c8ff; }
+    button.primary { background: #1f6feb; border-color: #388bfd; }
+    button.primary:hover { background: #388bfd; }
+    button.danger { border-color: #f85149; color: #ff7b72; }
+    textarea, input, select {
+      width: 100%;
+      background: #0d1117;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .box {
+      background: #161b22;
+      border: 1px solid #242c37;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .box-title {
+      font-size: 12px;
+      color: #56c8ff;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    pre {
+      margin: 0;
+      font-size: 11px;
+      color: #a5d6ff;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .row { display: flex; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="panel-header">
+      <span>模拟酒馆聊天流（支持流式正则预隐藏 + 阅后即焚 + 删楼回退 + 重 roll）</span>
+      <button class="danger" onclick="clearAllChat()">清空重置</button>
+    </div>
+    <div id="chat-list" class="chat-list"></div>
+  </div>
+
+  <div class="panel" style="border-right: none;">
+    <div class="panel-header">
+      <span>伪造 AI 输出控制台</span>
+      <span id="audio-url-hint" style="font-size: 11px; color: #8b949e;"></span>
+    </div>
+    <div class="controls">
+      <div class="box">
+        <div class="box-title">1. 一键填充常见剧情与标签场景</div>
+        <div id="preset-grid" class="preset-grid"></div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">2. 伪造 AI 回复正文（可自由编辑，顶部写 &lt;bgm&gt;...&lt;/bgm&gt;）</div>
+        <textarea id="fake-reply" rows="5"><bgm>日常休整</bgm>
+罗德岛舰桥的灯光柔和地亮着，夜班值守的终端屏幕泛出微光。博士端起温热的咖啡，看向窗外缓缓掠过的云海。</textarea>
+        <div class="row" style="margin-top: 8px;">
+          <label style="font-size: 12px; display:flex; align-items:center; gap:4px; white-space:nowrap;">
+            <input type="checkbox" id="stream-mode" checked style="width:auto;" /> 模拟流式逐段输出
+          </label>
+          <button class="primary" style="flex:1;" onclick="emitFakeAssistantReply()">发送伪造 AI 回复</button>
+          <button onclick="simulateReroll()">模拟重 Roll（Swipe）</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">3. 注入给 AI 的当前音乐上下文（injectPrompts 实时预览）</div>
+        <pre id="injected-preview">[尚未触发]</pre>
+      </div>
+
+      <div class="box">
+        <div class="box-title">4. 运行时日志（流式预隐藏、阅后即焚、状态快照）</div>
+        <pre id="event-log" style="color: #8b949e; max-height: 170px; overflow-y: auto;"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 自动把本机静态音频源填入 localStorage，免去首次手动配置
+    const localAudioBase = `${window.location.origin}/static_audio`;
+    document.getElementById('audio-url-hint').textContent = `本地音频源: ${localAudioBase}`;
+    try {
+      const prevCfg = JSON.parse(localStorage.getItem('ak_bgm_player_v1_config') || '{}');
+      if (!prevCfg.audioBaseUrl) {
+        prevCfg.audioBaseUrl = localAudioBase;
+        prevCfg.collapsed = false;
+        localStorage.setItem('ak_bgm_player_v1_config', JSON.stringify(prevCfg));
+      }
+    } catch (_) {}
+
+    // 加载与 tavern/regex_bgm_hide.json 完全一致的正则做流式显示隐藏
+    let prehideRegex = /^[\s\r\n]*<bgm>[^\n<]{0,80}(?:<\/bgm>[\s\r\n]*|\r?\n|$)/i;
+    fetch('/tavern/regex_bgm_hide.json')
+      .then((r) => r.json())
+      .then((cfg) => {
+        const m = cfg.findRegex.match(/^\/([\s\S]+)\/([gimsuy]*)$/);
+        if (m) prehideRegex = new RegExp(m[1], m[2]);
+      })
+      .catch(() => {});
+
+    // 模拟 TavernHelper 全局环境
+    const listeners = {};
+    const chatMessages = [];
+    let chatVariables = {};
+    let injectedPrompts = [];
+    let nextMsgId = 0;
+
+    window.tavern_events = {
+      STREAM_TOKEN_RECEIVED: 'STREAM_TOKEN_RECEIVED',
+      GENERATION_AFTER_COMMANDS: 'GENERATION_AFTER_COMMANDS',
+      MESSAGE_RECEIVED: 'MESSAGE_RECEIVED',
+      MESSAGE_SWIPED: 'MESSAGE_SWIPED',
+      MESSAGE_DELETED: 'MESSAGE_DELETED',
+      CHAT_CHANGED: 'CHAT_CHANGED',
+    };
+
+    window.eventOn = (ev, fn) => {
+      (listeners[ev] ||= []).push(fn);
+      return {
+        stop: () => {
+          listeners[ev] = (listeners[ev] || []).filter((f) => f !== fn);
+        },
+      };
+    };
+
+    async function emitEvent(ev, ...args) {
+      const fns = listeners[ev] || [];
+      for (const fn of fns) {
+        await fn(...args);
+      }
+    }
+
+    window.getChatMessages = (query) => {
+      if (query === '0-{{lastMessageId}}') return chatMessages.map((m) => ({ ...m }));
+      const id = Number(query);
+      const found = chatMessages.find((m) => m.message_id === id);
+      return found ? [{ ...found }] : [];
+    };
+
+    window.setChatMessages = async (updates) => {
+      for (const u of updates) {
+        const target = chatMessages.find((m) => m.message_id === u.message_id);
+        if (target) {
+          log(`阅后即焚清理第 ${u.message_id} 楼标签`);
+          target.message = u.message;
+        }
+      }
+      renderChat();
+    };
+
+    window.getVariables = () => JSON.parse(JSON.stringify(chatVariables));
+    window.replaceVariables = async (vars) => {
+      chatVariables = JSON.parse(JSON.stringify(vars));
+    };
+
+    window.injectPrompts = (prompts) => {
+      for (const p of prompts) {
+        const idx = injectedPrompts.findIndex((x) => x.id === p.id);
+        if (idx >= 0) injectedPrompts[idx] = p;
+        else injectedPrompts.push(p);
+      }
+      renderInjected();
+    };
+
+    window.uninjectPrompts = (ids) => {
+      injectedPrompts = injectedPrompts.filter((p) => !ids.includes(p.id));
+      renderInjected();
+    };
+
+    function log(msg) {
+      const el = document.getElementById('event-log');
+      const ts = new Date().toLocaleTimeString();
+      el.textContent = `[${ts}] ${msg}\n` + el.textContent;
+    }
+
+    function renderInjected() {
+      const el = document.getElementById('injected-preview');
+      el.textContent = injectedPrompts.map((p) => p.content).join('\n') || '[空]';
+    }
+
+    function renderChat(streamingId = null) {
+      const el = document.getElementById('chat-list');
+      el.innerHTML = '';
+      chatMessages.forEach((m) => {
+        const card = document.createElement('div');
+        card.className = `msg ${m.role}`;
+        const displayBody = m.role === 'assistant' ? m.message.replace(prehideRegex, '') : m.message;
+        card.innerHTML = `
+          <div class="msg-meta">
+            <span>#${m.message_id} · ${m.role === 'user' ? '博士 (User)' : 'AI 回复'} · swipe=${m.swipe_id}</span>
+            <div class="msg-actions">
+              ${m.role === 'assistant' && m.swipes && m.swipes.length > 1 ? `<button onclick="switchSwipe(${m.message_id})">切换分支 (${m.swipe_id + 1}/${m.swipes.length})</button>` : ''}
+              <button class="danger" onclick="deleteFloor(${m.message_id})">删楼</button>
+            </div>
+          </div>
+          <div class="msg-body">${escapeHtml(displayBody || (streamingId === m.message_id ? '（流式预隐藏首行标签中...）' : ''))}</div>
+          ${m.rawTagNote ? `<div class="raw-tag">原始生成首行: ${escapeHtml(m.rawTagNote)}</div>` : ''}
+        `;
+        el.appendChild(card);
+      });
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    const PRESETS = [
+      { label: '日常休整', text: '<bgm>日常休整</bgm>\n罗德岛舰桥的灯光柔和地亮着，夜班值守的终端屏幕泛出微光。' },
+      { label: '轻松惬意', text: '<bgm>轻松惬意</bgm>\n龙门街头的夜宵摊飘来阵阵香气，星熊爽朗地拍了拍老陈的肩膀。' },
+      { label: '静谧探索', text: '<bgm>静谧探索</bgm>\n特里蒙的夜空澄澈辽阔，观测站走廊尽头只听得见微弱的风声。' },
+      { label: '暗流涌动', text: '<bgm>暗流涌动</bgm>\n雨夜里的沃尔西尼小巷空无一人，黑衣人的影子在转角一闪而过。' },
+      { label: '苍凉哀伤', text: '<bgm>苍凉哀伤</bgm>\n废墟之间只有风卷起灰烬，过去的诺言已消散在泰拉的大地上。' },
+      { label: '紧张对峙', text: '<bgm>紧张对峙</bgm>\n几把铳口同时抬起，客厅里的空气瞬间凝固到了冰点。' },
+      { label: '常规战斗', text: '<bgm>常规战斗</bgm>\n敌方先锋突入防线！小队立刻展开阵型迎击！' },
+      { label: '史诗决战', text: '<bgm>《Operation Blade》</bgm>\n警报响彻整个战区，决战时刻已经到来！' },
+      { label: '悲痛冲击', text: '<bgm>《37℃》</bgm>\n雪原渐渐失去温度，怀里的身影化作飘散的源石尘埃。' },
+      { label: '静音留白', text: '<bgm>静音留白</bgm>\n一声突兀的枪响撕裂夜空，周围的一切声音仿佛在这一瞬间彻底抽空。' },
+      { label: '凯尔希 EP', text: '<bgm>Immutable</bgm>\n凯尔希静静望向档案室深处，跨越万年的记忆在她眼底微不可察地流转。' },
+      { label: '不切歌(无标签)', text: '众人继续沿着长廊向前走去，一时间谁也没有再开口说话。' },
+    ];
+
+    const presetGrid = document.getElementById('preset-grid');
+    PRESETS.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.textContent = p.label;
+      btn.onclick = () => {
+        document.getElementById('fake-reply').value = p.text;
+      };
+      presetGrid.appendChild(btn);
+    });
+
+    async function emitFakeAssistantReply() {
+      const fullText = document.getElementById('fake-reply').value;
+      if (!fullText.trim()) return;
+      const streamMode = document.getElementById('stream-mode').checked;
+
+      await emitEvent(window.tavern_events.GENERATION_AFTER_COMMANDS, 'normal');
+
+      const id = nextMsgId++;
+      const firstLine = fullText.split(/\r?\n/)[0];
+      const msg = {
+        message_id: id,
+        swipe_id: 0,
+        role: 'assistant',
+        message: '',
+        swipes: [fullText],
+        rawTagNote: firstLine.includes('<bgm>') ? firstLine : '',
+      };
+      chatMessages.push(msg);
+
+      if (streamMode) {
+        log(`开始流式模拟第 ${id} 楼...`);
+        const step = Math.max(4, Math.ceil(fullText.length / 10));
+        for (let i = step; i <= fullText.length; i += step) {
+          msg.message = fullText.slice(0, i);
+          renderChat(id);
+          await emitEvent(window.tavern_events.STREAM_TOKEN_RECEIVED, msg.message);
+          await new Promise((r) => setTimeout(r, 120));
+        }
+      }
+      msg.message = fullText;
+      renderChat();
+      await emitEvent(window.tavern_events.MESSAGE_RECEIVED, id);
+      log(`第 ${id} 楼生成落地完成`);
+    }
+
+    async function simulateReroll() {
+      const last = chatMessages[chatMessages.length - 1];
+      if (!last || last.role !== 'assistant') {
+        log('当前最后一楼不是 AI 回复，请先发送一条伪造 AI 回复');
+        return;
+      }
+      const newText = document.getElementById('fake-reply').value;
+      await emitEvent(window.tavern_events.GENERATION_AFTER_COMMANDS, 'swipe');
+      const newSwipeId = last.swipes.length;
+      last.swipes.push(newText);
+      last.swipe_id = newSwipeId;
+      last.message = newText;
+      const firstLine = newText.split(/\r?\n/)[0];
+      last.rawTagNote = firstLine.includes('<bgm>') ? firstLine : '';
+      renderChat();
+      await emitEvent(window.tavern_events.MESSAGE_RECEIVED, last.message_id);
+      log(`第 ${last.message_id} 楼已重 Roll 到 swipe=${newSwipeId}`);
+    }
+
+    window.switchSwipe = async (messageId) => {
+      const target = chatMessages.find((m) => m.message_id === messageId);
+      if (!target || !target.swipes) return;
+      target.swipe_id = (target.swipe_id + 1) % target.swipes.length;
+      target.message = target.swipes[target.swipe_id];
+      renderChat();
+      await emitEvent(window.tavern_events.MESSAGE_SWIPED, messageId);
+      log(`切换第 ${messageId} 楼分支到 swipe=${target.swipe_id}`);
+    };
+
+    window.deleteFloor = async (messageId) => {
+      const idx = chatMessages.findIndex((m) => m.message_id === messageId);
+      if (idx < 0) return;
+      chatMessages.splice(idx, 1);
+      renderChat();
+      await emitEvent(window.tavern_events.MESSAGE_DELETED, messageId);
+      log(`已删除第 ${messageId} 楼并触发快照回退`);
+    };
+
+    window.clearAllChat = async () => {
+      chatMessages.length = 0;
+      chatVariables = {};
+      nextMsgId = 0;
+      renderChat();
+      await emitEvent(window.tavern_events.CHAT_CHANGED, 'reset');
+      log('已清空聊天并重置状态');
+    };
+  </script>
+  <script src="/tavern/player_script.js"></script>
+</body>
+</html>

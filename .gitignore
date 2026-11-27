@@ -1,0 +1,26 @@
+# 本地音频缓存与临时大文件（不入库）
+audio_cache/
+static_audio/
+cache/
+*.mp3
+*.wav
+*.ogg
+*.flac
+*.m4a
+
+# Python 临时文件
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 临时抓取原始数据（可由脚本重拉，不入库）
+data/raw/
+
+# 临时调试产物
+*.tmp
+.tmp-*/
+.tmp-chrome-live/
+.tmp-probe/
+.DS_Store
+Thumbs.db

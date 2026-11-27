@@ -1,0 +1,787 @@
+{
+  "schema_version": "0.1.0-sample",
+  "note": "第一版 30 首样板映射清单：供检验九个蓝灯场景池、静音留白与三块地区绿灯样本的手感。",
+  "playback_defaults": {
+    "crossfade_ms": 1500,
+    "hard_cut_on_silence": true,
+    "async_preload": true,
+    "default_pool_play_mode": "pool_next",
+    "supported_play_modes": [
+      "pool_next",
+      "single_loop",
+      "play_once_stop"
+    ],
+    "burst_fallback_to_last_ambient": true,
+    "history_decay_factor": 0.25,
+    "local_cache_priority": true
+  },
+  "tag_protocol": {
+    "wrapper_tag": "bgm",
+    "position": "response_top",
+    "strip_brackets": [
+      "《",
+      "》",
+      "<",
+      ">"
+    ],
+    "future_extensions": {
+      "sfx_prefix_attr": "sfx",
+      "mid_text_transition": true,
+      "candidate_separator": "|"
+    }
+  },
+  "pools": {
+    "日常休整": {
+      "layer": "ambient",
+      "description": "平静日常、舰内对话、工作生活铺底，兼任常规待机背景。",
+      "fallback_to_ambient": false,
+      "track_ids": [
+        "msr:232202",
+        "msr:125010",
+        "ingame:dia_path"
+      ]
+    },
+    "轻松惬意": {
+      "layer": "ambient",
+      "description": "轻松幽默、休假闲聊、酒馆茶余，含柔和日常人声。",
+      "fallback_to_ambient": false,
+      "track_ids": [
+        "msr:306843",
+        "msr:125015",
+        "msr:232274"
+      ]
+    },
+    "静谧探索": {
+      "layer": "ambient",
+      "description": "调查勘探、夜景独行、理性思索与未知行进。",
+      "fallback_to_ambient": false,
+      "track_ids": [
+        "ingame:avg_loneliness",
+        "msr:232266",
+        "msr:306827"
+      ]
+    },
+    "暗流涌动": {
+      "layer": "ambient",
+      "description": "潜行渗透、权谋试探、山雨欲来的长时间压抑局面。",
+      "fallback_to_ambient": false,
+      "track_ids": [
+        "msr:779425",
+        "msr:232298",
+        "ingame:dia_mist"
+      ]
+    },
+    "苍凉哀伤": {
+      "layer": "ambient",
+      "description": "废土余烬、战后废墟、伤感回忆与宿命感铺底。",
+      "fallback_to_ambient": false,
+      "track_ids": [
+        "msr:306859",
+        "msr:779426",
+        "msr:461148"
+      ]
+    },
+    "紧张对峙": {
+      "layer": "burst",
+      "description": "谈判破裂、突发险情、剑拔弩张的交锋前夕。",
+      "fallback_to_ambient": true,
+      "track_ids": [
+        "msr:697653",
+        "msr:953921"
+      ]
+    },
+    "常规战斗": {
+      "layer": "burst",
+      "description": "一般遭遇战、小规模交火与战术推进。",
+      "fallback_to_ambient": true,
+      "track_ids": [
+        "msr:048744",
+        "msr:048743"
+      ]
+    },
+    "史诗决战": {
+      "layer": "burst",
+      "description": "Boss 战、大型战役高潮或赌上一切的绝境爆发。",
+      "fallback_to_ambient": true,
+      "track_ids": [
+        "msr:880378",
+        "msr:880337"
+      ]
+    },
+    "悲痛冲击": {
+      "layer": "burst",
+      "description": "重要角色陨落、信念崩碎、极具痛感的剧情爆发。",
+      "fallback_to_ambient": true,
+      "track_ids": [
+        "msr:125016",
+        "msr:779480"
+      ]
+    },
+    "静音留白": {
+      "layer": "silence",
+      "description": "情绪骤停或巨大冲击时立即硬切死寂，取消渐出并中止挂起的预加载。",
+      "fallback_to_ambient": false,
+      "track_ids": []
+    }
+  },
+  "name_index": {
+    "生命流": "msr:232202",
+    "泛用型自动化解决方案0.3.2.9f2": "msr:125010",
+    "灿烂之路": "ingame:dia_path",
+    "rewinding breeze": "msr:306843",
+    "江湾小酌": "msr:125015",
+    "a day in lungmen": "msr:232274",
+    "loneliness": "ingame:avg_loneliness",
+    "特里蒙的天空": "msr:232266",
+    "海愿": "msr:306827",
+    "阴谋": "msr:779425",
+    "风雨欲来": "msr:232298",
+    "迷雾": "ingame:dia_mist",
+    "人性": "msr:306859",
+    "人性 其一": "msr:306859",
+    "人性 其二": "msr:306859",
+    "往事": "msr:779426",
+    "silent tales": "msr:461148",
+    "临阵": "msr:697653",
+    "逃亡part2": "msr:953921",
+    "逃亡 part2": "msr:953921",
+    "短兵相接": "msr:048744",
+    "执棋者之骨": "msr:048743",
+    "执棋者之骨 其一": "msr:048743",
+    "执棋者之骨 其二": "msr:048743",
+    "operation blade": "msr:880378",
+    "control's wishes": "msr:880337",
+    "37℃": "msr:125016",
+    "storyteller": "msr:779480",
+    "founding stone": "msr:048797",
+    "immutable": "msr:779439",
+    "一往如初": "msr:779439",
+    "敬属春山": "msr:125094",
+    "寻隐 | 敬属春山": "msr:125094",
+    "浸春芜": "msr:048799",
+    "here in vernal terrene": "msr:048799",
+    "daydaydream": "msr:953928",
+    "白呀白日梦": "msr:953928",
+    "自海中来": "msr:514550",
+    "愚人曲": "msr:953915"
+  },
+  "tracks": {
+    "msr:232202": {
+      "id": "msr:232202",
+      "name": "生命流",
+      "aliases": [],
+      "short_tag": "静谧舒缓 / 罗德岛主界面日常",
+      "album_name": "明日方舟OST1",
+      "msr_cid": "232202",
+      "prts_audio_url": "https://static.prts.wiki/music/music/beta1_180603/m_sys_void_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 34.0,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "日常休整"
+      ],
+      "regions": [
+        "罗德岛与巴别塔"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "msr:125010": {
+      "id": "msr:125010",
+      "name": "泛用型自动化解决方案0.3.2.9f2",
+      "aliases": [],
+      "short_tag": "轻柔平稳 / 罗德岛基建日常",
+      "album_name": "明日方舟OST1",
+      "msr_cid": "125010",
+      "prts_audio_url": "https://static.prts.wiki/music/music/beta3_181101/m_sys_science_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 19.136,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "日常休整"
+      ],
+      "regions": [
+        "罗德岛与巴别塔"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "ingame:dia_path": {
+      "id": "ingame:dia_path",
+      "name": "灿烂之路",
+      "aliases": [],
+      "short_tag": "温暖明净 / 日常剧情高频铺底",
+      "album_name": "",
+      "msr_cid": null,
+      "prts_audio_url": "https://static.prts.wiki/music/music/a001/m_dia_path_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 28.778,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "日常休整"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": false
+    },
+    "msr:306843": {
+      "id": "msr:306843",
+      "name": "Rewinding Breeze",
+      "aliases": [],
+      "short_tag": "暖意闲适 / 《踏寻往昔之风》日常",
+      "album_name": "Rewinding Breeze",
+      "msr_cid": "306843",
+      "prts_audio_url": "",
+      "audio_ext": "mp3",
+      "intro_sec": 0.0,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "轻松惬意"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": false
+    },
+    "msr:125015": {
+      "id": "msr:125015",
+      "name": "江湾小酌",
+      "aliases": [],
+      "short_tag": "轻松市井 / 《喧闹法则》茶余酒后",
+      "album_name": "明日方舟OST2",
+      "msr_cid": "125015",
+      "prts_audio_url": "",
+      "audio_ext": "mp3",
+      "intro_sec": 33.0,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "轻松惬意"
+      ],
+      "regions": [
+        "大炎与龙门"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "msr:232274": {
+      "id": "msr:232274",
+      "name": "A Day in Lungmen",
+      "aliases": [],
+      "short_tag": "柔和明媚人声 / 《鲤氏侦探事务所》龙门日常",
+      "album_name": "鲤氏侦探事务所OST",
+      "msr_cid": "232274",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 0.0,
+      "is_vocal": true,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "轻松惬意"
+      ],
+      "regions": [
+        "大炎与龙门"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "ingame:avg_loneliness": {
+      "id": "ingame:avg_loneliness",
+      "name": "Loneliness",
+      "aliases": [],
+      "short_tag": "清冷孤寂 / 废土独行与探索",
+      "album_name": "",
+      "msr_cid": null,
+      "prts_audio_url": "https://static.prts.wiki/music/music/static/m_avg/m_avg_loneliness_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 51.429,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "静谧探索"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": false
+    },
+    "msr:232266": {
+      "id": "msr:232266",
+      "name": "特里蒙的天空",
+      "aliases": [],
+      "short_tag": "静谧开阔 / 《孤星》特里蒙夜空探索",
+      "album_name": "孤星OST",
+      "msr_cid": "232266",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 2.087,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "静谧探索"
+      ],
+      "regions": [
+        "哥伦比亚与莱茵生命"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "msr:306827": {
+      "id": "msr:306827",
+      "name": "海愿",
+      "aliases": [],
+      "short_tag": "空灵水色 / 《水月与深蓝之树》潮汐静境",
+      "album_name": "水月与深蓝之树OST",
+      "msr_cid": "306827",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 0.0,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "静谧探索"
+      ],
+      "regions": [
+        "伊比利亚与深海"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "msr:779425": {
+      "id": "msr:779425",
+      "name": "阴谋",
+      "aliases": [],
+      "short_tag": "低沉压抑 / 权谋暗算与潜伏",
+      "album_name": "明日方舟OST3",
+      "msr_cid": "779425",
+      "prts_audio_url": "https://static.prts.wiki/music/music/act9d0d0/m_avg_plot_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 40.421,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "暗流涌动"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": false
+    },
+    "msr:232298": {
+      "id": "msr:232298",
+      "name": "风雨欲来",
+      "aliases": [],
+      "short_tag": "冷峻悬疑 / 暴风雨前的阴翳",
+      "album_name": "明日方舟OST3",
+      "msr_cid": "232298",
+      "prts_audio_url": "https://static.prts.wiki/music/music/act9d0d0/m_avg_batmeeting_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 62.769,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "暗流涌动"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": false
+    },
+    "ingame:dia_mist": {
+      "id": "ingame:dia_mist",
+      "name": "迷雾",
+      "aliases": [],
+      "short_tag": "幽深诡谲 / 未知调查与疑云",
+      "album_name": "",
+      "msr_cid": null,
+      "prts_audio_url": "https://static.prts.wiki/music/music/beta1_180603/m_dia_mist_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 14.4,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "暗流涌动"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": false
+    },
+    "msr:306859": {
+      "id": "msr:306859",
+      "name": "人性",
+      "aliases": [
+        "人性 其一",
+        "人性 其二"
+      ],
+      "short_tag": "深沉悲悯 / 泰拉主线宿命感",
+      "album_name": "明日方舟OST1",
+      "msr_cid": "306859",
+      "prts_audio_url": "https://static.prts.wiki/music/music/beta1_180603/m_dia_darkness01_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 16.615,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "苍凉哀伤"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": false
+    },
+    "msr:779426": {
+      "id": "msr:779426",
+      "name": "往事",
+      "aliases": [],
+      "short_tag": "旧梦怅惘 / 追忆与未竟之憾",
+      "album_name": "明日方舟OST3",
+      "msr_cid": "779426",
+      "prts_audio_url": "https://static.prts.wiki/music/music/act9d0d0/m_avg_dignified_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 54.0,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "苍凉哀伤"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": false
+    },
+    "msr:461148": {
+      "id": "msr:461148",
+      "name": "Silent Tales",
+      "aliases": [],
+      "short_tag": "苍凉余韵 / 《巴别塔》昔日挽歌",
+      "album_name": "巴别塔OST",
+      "msr_cid": "461148",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 0.0,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "苍凉哀伤"
+      ],
+      "regions": [
+        "罗德岛与巴别塔"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "msr:697653": {
+      "id": "msr:697653",
+      "name": "临阵",
+      "aliases": [],
+      "short_tag": "紧迫压迫 / 剑拔弩张的阵前对峙",
+      "album_name": "明日方舟OST3",
+      "msr_cid": "697653",
+      "prts_audio_url": "https://static.prts.wiki/music/music/act9d0d0/m_avg_exciting02_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 8.569,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "紧张对峙"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": true
+    },
+    "msr:953921": {
+      "id": "msr:953921",
+      "name": "逃亡part2",
+      "aliases": [
+        "逃亡 part2"
+      ],
+      "short_tag": "急促突围 / 生死追击与撤离",
+      "album_name": "明日方舟OST1",
+      "msr_cid": "953921",
+      "prts_audio_url": "https://static.prts.wiki/music/music/beta2_180603/m_bat_escapebattle_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 6.857,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "紧张对峙"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": true
+    },
+    "msr:048744": {
+      "id": "msr:048744",
+      "name": "短兵相接",
+      "aliases": [],
+      "short_tag": "干练利落 / 常规战术接敌",
+      "album_name": "明日方舟OST1",
+      "msr_cid": "048744",
+      "prts_audio_url": "https://static.prts.wiki/music/music/beta1_180603/m_bat_indust_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 16.696,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "常规战斗"
+      ],
+      "regions": [],
+      "auto_fallback_ambient": true
+    },
+    "msr:048743": {
+      "id": "msr:048743",
+      "name": "执棋者之骨",
+      "aliases": [
+        "执棋者之骨 其一",
+        "执棋者之骨 其二"
+      ],
+      "short_tag": "冷冽节奏 / 切尔诺伯格遭遇战",
+      "album_name": "明日方舟OST1",
+      "msr_cid": "048743",
+      "prts_audio_url": "https://static.prts.wiki/music/music/beta2_180603/m_bat_qiecheng_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 20.4,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "常规战斗"
+      ],
+      "regions": [
+        "乌萨斯"
+      ],
+      "auto_fallback_ambient": true
+    },
+    "msr:880378": {
+      "id": "msr:880378",
+      "name": "Operation Blade",
+      "aliases": [],
+      "short_tag": "极燃电音 / 危机合约《利刃行动》",
+      "album_name": "危机合约黄铁·利刃·燃灰OST",
+      "msr_cid": "880378",
+      "prts_audio_url": "",
+      "audio_ext": "mp3",
+      "intro_sec": 0.0,
+      "is_vocal": true,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "史诗决战"
+      ],
+      "regions": [
+        "卡西米尔"
+      ],
+      "auto_fallback_ambient": true
+    },
+    "msr:880337": {
+      "id": "msr:880337",
+      "name": "Control's Wishes",
+      "aliases": [],
+      "short_tag": "宏大悲壮交响 / 《孤星》星辰决战",
+      "album_name": "孤星OST",
+      "msr_cid": "880337",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 71.092,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "史诗决战"
+      ],
+      "regions": [
+        "哥伦比亚与莱茵生命"
+      ],
+      "auto_fallback_ambient": true
+    },
+    "msr:125016": {
+      "id": "msr:125016",
+      "name": "37℃",
+      "aliases": [],
+      "short_tag": "悲恸撕裂 / 第六章冬逝霜星",
+      "album_name": "明日方舟OST2",
+      "msr_cid": "125016",
+      "prts_audio_url": "https://static.prts.wiki/music/music/static/m_avg/m_avg_frostnovadie_combine.mp3",
+      "audio_ext": "mp3",
+      "intro_sec": 75.0,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "悲痛冲击"
+      ],
+      "regions": [
+        "乌萨斯"
+      ],
+      "auto_fallback_ambient": true
+    },
+    "msr:779480": {
+      "id": "msr:779480",
+      "name": "Storyteller",
+      "aliases": [],
+      "short_tag": "泣血告别 / 《巴别塔》终幕",
+      "album_name": "巴别塔OST",
+      "msr_cid": "779480",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 3.214,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [
+        "悲痛冲击"
+      ],
+      "regions": [
+        "罗德岛与巴别塔"
+      ],
+      "auto_fallback_ambient": true
+    },
+    "msr:048797": {
+      "id": "msr:048797",
+      "name": "Founding Stone",
+      "aliases": [],
+      "short_tag": "温厚宿命 / 《巴别塔》罗德岛基石",
+      "album_name": "巴别塔OST",
+      "msr_cid": "048797",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 0.0,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [],
+      "regions": [
+        "罗德岛与巴别塔"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "msr:779439": {
+      "id": "msr:779439",
+      "name": "Immutable",
+      "aliases": [
+        "一往如初"
+      ],
+      "short_tag": "深邃沧桑人声 / 凯尔希个人EP，适合其高光或宿命主场",
+      "album_name": "Immutable",
+      "msr_cid": "779439",
+      "prts_audio_url": "",
+      "audio_ext": "mp3",
+      "intro_sec": 0.0,
+      "is_vocal": true,
+      "is_ep": true,
+      "ep_operators": [
+        "凯尔希"
+      ],
+      "scene_pools": [],
+      "regions": [
+        "罗德岛与巴别塔"
+      ],
+      "auto_fallback_ambient": true
+    },
+    "msr:125094": {
+      "id": "msr:125094",
+      "name": "敬属春山",
+      "aliases": [
+        "寻隐 | 敬属春山"
+      ],
+      "short_tag": "雄浑民乐 / 《将进酒》尚蜀山水",
+      "album_name": "将进酒OST",
+      "msr_cid": "125094",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 0.0,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [],
+      "regions": [
+        "大炎与龙门"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "msr:048799": {
+      "id": "msr:048799",
+      "name": "浸春芜",
+      "aliases": [
+        "Here in Vernal Terrene"
+      ],
+      "short_tag": "诗意民乐电音人声 / 黍个人EP，适合其高光或农桑心境主场",
+      "album_name": "浸春芜",
+      "msr_cid": "048799",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 0.0,
+      "is_vocal": true,
+      "is_ep": true,
+      "ep_operators": [
+        "黍"
+      ],
+      "scene_pools": [],
+      "regions": [
+        "大炎与龙门"
+      ],
+      "auto_fallback_ambient": true
+    },
+    "msr:953928": {
+      "id": "msr:953928",
+      "name": "Daydaydream",
+      "aliases": [
+        "白呀白日梦"
+      ],
+      "short_tag": "明快都会日系人声 / 陈与星熊个人EP，适合龙门搭档轻松主场",
+      "album_name": "Daydaydream",
+      "msr_cid": "953928",
+      "prts_audio_url": "",
+      "audio_ext": "mp3",
+      "intro_sec": 0.0,
+      "is_vocal": true,
+      "is_ep": true,
+      "ep_operators": [
+        "陈",
+        "星熊"
+      ],
+      "scene_pools": [],
+      "regions": [
+        "大炎与龙门"
+      ],
+      "auto_fallback_ambient": true
+    },
+    "msr:514550": {
+      "id": "msr:514550",
+      "name": "自海中来",
+      "aliases": [],
+      "short_tag": "潮湿幽暗 / 《覆潮之下》深海低语",
+      "album_name": "覆潮之下OST",
+      "msr_cid": "514550",
+      "prts_audio_url": "",
+      "audio_ext": "wav",
+      "intro_sec": 20.546,
+      "is_vocal": false,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [],
+      "regions": [
+        "伊比利亚与深海"
+      ],
+      "auto_fallback_ambient": false
+    },
+    "msr:953915": {
+      "id": "msr:953915",
+      "name": "愚人曲",
+      "aliases": [],
+      "short_tag": "荒诞弗拉门戈人声 / 《愚人号》黄金时代挽歌",
+      "album_name": "愚人号OST",
+      "msr_cid": "953915",
+      "prts_audio_url": "",
+      "audio_ext": "mp3",
+      "intro_sec": 18.51,
+      "is_vocal": true,
+      "is_ep": false,
+      "ep_operators": [],
+      "scene_pools": [],
+      "regions": [
+        "伊比利亚与深海"
+      ],
+      "auto_fallback_ambient": true
+    }
+  }
+}
