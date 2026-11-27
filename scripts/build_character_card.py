@@ -128,12 +128,12 @@ def build_base_card(char_name: str) -> dict[str, Any]:
         "spec_version": "2.0",
         "data": {
             "name": char_name,
-            "description": "集成《明日方舟》96 首精选曲库、9 大场景池、十区按需扩展世界书、流式防闪折叠正则与酒馆助手播放器脚本的成品模板卡；可直接开聊试听，也可将卡内的世界书、局部正则与角色脚本加载到任意方舟角色卡中复用。",
+            "description": "集成《明日方舟》96 首精选曲库、9 大场景池、十区按需扩展世界书、流式无痕隐藏正则与酒馆助手播放器脚本的成品模板卡；可直接开聊试听，也可将卡内的世界书、局部正则与角色脚本加载到任意方舟角色卡中复用。",
             "personality": "",
             "scenario": "罗德岛本舰及泰拉各地的剧情演绎舞台。",
             "first_mes": "夜色低垂，舰桥的指示灯在暗处平稳明灭。空气中流淌着熟悉的白噪音，今天想去哪一片区域看看？",
             "mes_example": "",
-            "creator_notes": "含《明日方舟》动态音乐播放器完整三件套（十区世界书 + 4 条局部正则 + 酒馆助手角色脚本）。需先安装并启用「酒馆助手（JS-Slash-Runner）」，导卡时请允许角色卡脚本与局部正则；外部音频直链请求域名：muyue361433.github.io（可在右下角悬浮窗替换为自定义静态源）。",
+            "creator_notes": "含《明日方舟》动态音乐播放器完整三件套（十区世界书 + 3 条局部隐藏正则 + 酒馆助手角色脚本）。需先安装并启用「酒馆助手（JS-Slash-Runner）」，导卡时请允许角色卡脚本与局部正则；若与全屏前端/立绘卡共用，请确保本卡的 <bgm> 隐藏正则排在前端渲染正则之前（第一位）；外部音频直链请求域名：muyue361433.github.io（可在右下角悬浮窗替换为自定义静态源）。",
             "system_prompt": "",
             "post_history_instructions": "",
             "tags": ["Arknights", "BGM", "TavernHelper"],
@@ -149,6 +149,9 @@ def build_base_card(char_name: str) -> dict[str, Any]:
             },
         },
     }
+
+
+OBSOLETE_REGEX_IDS = {"ak-bgm-fold-rich-0001", "ak-bgm-fold-plain-0002"}
 
 
 def merge_card_components(
@@ -167,14 +170,16 @@ def merge_card_components(
     exts = data.setdefault("extensions", {})
     exts["world"] = data["character_book"]["name"]
 
-    # 局部正则（支持单条对象或有序数组）
+    # 局部正则（清理旧版折叠正则与同 ID 项后置于列表最前面，防止与全屏前端/立绘匹配抢跑冲突）
     existing_regex = exts.get("regex_scripts")
     if not isinstance(existing_regex, list):
         existing_regex = []
     regex_items = regex_obj if isinstance(regex_obj, list) else [regex_obj]
-    for rx_item in regex_items:
-        existing_regex = upsert_by_id(existing_regex, rx_item)
-    exts["regex_scripts"] = existing_regex
+    managed_ids = OBSOLETE_REGEX_IDS | {rx.get("id") for rx in regex_items if isinstance(rx, dict) and rx.get("id")}
+    remaining_regex = [
+        x for x in existing_regex if not (isinstance(x, dict) and x.get("id") in managed_ids)
+    ]
+    exts["regex_scripts"] = [*regex_items, *remaining_regex]
 
     # 酒馆助手局部脚本（兼容新版 tavern_helper 对象结构）
     th = exts.get("tavern_helper")

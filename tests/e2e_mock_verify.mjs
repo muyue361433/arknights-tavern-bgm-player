@@ -546,12 +546,34 @@ async function runOfflineTests() {
     const vars = h.getChatVars();
     const snap = vars.ak_bgm_player_v1?.snapshots?.[`${targetMsgId}:0`];
 
-    assert.ok(landedText.includes('<bgm mode="burst"'), `落地原文应规范化补全属性: ${landedText}`);
-    assert.ok(landedText.includes('警报声响彻罗德岛甲板！'));
-    assert.ok(renderedFold.includes('<details class="ak-bgm-fold ak-bgm-burst"') && renderedFold.includes('Operation Blade'), `展示正则应渲染为方舟折叠条: ${renderedFold}`);
+    assert.equal(landedText, '警报声响彻罗德岛甲板！', `落地原文应彻底擦除 <bgm> 标签: ${landedText}`);
+    assert.equal(renderedFold, '警报声响彻罗德岛甲板！');
     assert.equal(promptStripped, '警报声响彻罗德岛甲板！', '仅格式提示词正则应剥干净历史 <bgm> 标签');
     assert.ok(snap?.currentTrackId, '落地快照未记录 currentTrackId');
-    return { ok: true, detail: `断点渲染=${JSON.stringify(renderedDuringPause)} | 折叠条渲染=true | 提示词剥离干净 | 曲目=${snap.currentTrackId}` };
+
+    // 验证前置 <thinking> 思维链之后出现 <bgm> 独立行时，正则与阅后即焚也能精确剥离且不伤正文
+    const withThinking = '<thinking>内部推演：准备切入战斗。</thinking>\n<bgm>《Operation Blade》</bgm>\n甲板警报骤响。';
+    assert.equal(
+      h.renderMarkdownRegex(withThinking),
+      '<thinking>内部推演：准备切入战斗。</thinking>\n甲板警报骤响。',
+      '前置 thinking 后的 <bgm> 应被展示正则彻底置空'
+    );
+    assert.equal(
+      h.renderMarkdownRegex('<thinking>推理中</thinking>\n<bgm>《Oper'),
+      '<thinking>推理中</thinking>\n',
+      '前置 thinking 后的半截流式 <bgm> 也应被流式预隐藏'
+    );
+    mock.queueReply({ text: withThinking, chunkDelayMs: 0 });
+    const thinkingRes = await h.simulateTavernGenerate({ userText: '测试前置思维链兼容', stream: true });
+    await sleep(20);
+    const thinkingLanded = h.chatMessages.find((m) => m.message_id === thinkingRes.targetMsgId).swipes[0];
+    assert.equal(
+      thinkingLanded,
+      '<thinking>内部推演：准备切入战斗。</thinking>\n甲板警报骤响。',
+      `前置 thinking 落地后应仅擦净 <bgm> 标签: ${thinkingLanded}`
+    );
+
+    return { ok: true, detail: `断点渲染=${JSON.stringify(renderedDuringPause)} | 阅后即焚+前置thinking无痕隐藏通过 | 曲目=${snap.currentTrackId}` };
   });
 
   await s.check('4. 提示词透视捕获到播放器反哺的当前播放曲目上下文', async () => {
@@ -656,9 +678,9 @@ async function runOfflineTests() {
     // 确认未请求音频且无音轨播放
     assert.equal(h.getOrigFetchCalls(), fetchCallsBefore, '关停模式下不应发起任何音频 fetch');
     assert.equal(h.audioInstances.every((a) => a.paused), true, '关停模式下不应有音频处于播放状态');
-    // 确认依然做了标签规范化补全、写快照与反哺提示词
+    // 确认依然做了阅后即焚擦除、写快照与反哺提示词
     const landed = h.chatMessages.find((m) => m.message_id === targetMsgId).swipes[0];
-    assert.ok(landed.includes('<bgm mode="burst"') && landed.includes('关停测试回合。'));
+    assert.equal(landed, '关停测试回合。', `已关停模式下也应擦净 <bgm> 标签: ${landed}`);
     assert.equal(h.renderPromptRegex(landed), '关停测试回合。');
     assert.equal(h.getChatVars().ak_bgm_player_v1?.snapshots?.[`${targetMsgId}:0`]?.currentTrackId, 'msr:880378');
     assert.ok(h.injectedPrompts.get('ak_bgm_now_playing_context')?.content.includes('Operation Blade'));
@@ -1091,7 +1113,6 @@ async function runLiveCheck(baseUrl) {
         const list = document.querySelectorAll('#chat .mes');
         const lastMesEl = list[list.length - 1];
         const foldEl = lastMesEl?.querySelector('details.custom-ak-bgm-fold, details.ak-bgm-fold') || null;
-        const foldBorderColor = foldEl ? getComputedStyle(foldEl).borderLeftColor : '';
         const mesText = lastMesEl?.querySelector('.mes_text')?.innerText || '';
         const pillText = document.getElementById('ak-bgm-floating-root')?.innerText || '';
         const vars = TavernHelper.getVariables({ type: 'chat' }) || {};
@@ -1100,9 +1121,6 @@ async function runLiveCheck(baseUrl) {
         return {
           landedText: text,
           hasFoldDom: Boolean(foldEl),
-          foldBurstClass: foldEl ? (foldEl.classList.contains('custom-ak-bgm-burst') || foldEl.classList.contains('ak-bgm-burst')) : false,
-          foldBorderColor,
-          foldText: foldEl ? foldEl.innerText : '',
           mesText,
           pillText,
           snap: vars.ak_bgm_player_v1?.snapshots?.[\`\${last?.message_id}:\${last?.swipe_id}\`] || null,
@@ -1111,18 +1129,15 @@ async function runLiveCheck(baseUrl) {
         };
       })()`);
 
-      assert.ok(postCheck.landedText.includes('<bgm mode="burst"') && postCheck.landedText.includes('罗德岛甲板防空警报突然拉响！'));
-      assert.equal(postCheck.hasFoldDom, true, `真机楼层 DOM 未渲染出 details.ak-bgm-fold 折叠条: ${postCheck.mesText}`);
-      assert.equal(postCheck.foldBurstClass, true, '爆发曲折叠条应带 ak-bgm-burst 样式类');
-      assert.equal(postCheck.foldBorderColor, 'rgb(255, 139, 44)', `爆发曲折叠条左竖杠应生效琥珀橙 CSS: ${postCheck.foldBorderColor}`);
-      assert.ok(postCheck.foldText.includes('Operation Blade'), `折叠条应展示 Operation Blade: ${postCheck.foldText}`);
-      assert.ok(!postCheck.mesText.includes('<bgm'), `页面显示中不应漏出原始 <bgm 标签: ${postCheck.mesText}`);
+      assert.equal(postCheck.landedText, '罗德岛甲板防空警报突然拉响！', `落地原文应彻底擦除 <bgm> 标签: ${postCheck.landedText}`);
+      assert.equal(postCheck.hasFoldDom, false, `不应再向楼层 DOM 注入折叠条: ${postCheck.mesText}`);
+      assert.ok(!postCheck.mesText.includes('<bgm') && !postCheck.mesText.includes('PRTS'), `页面显示中不应漏出任何 <bgm> 或情绪提示: ${postCheck.mesText}`);
       assert.ok(postCheck.pillText.includes('Operation Blade'), `浮窗未显示 Operation Blade: ${postCheck.pillText}`);
       assert.equal(postCheck.snap?.currentTrackId, 'msr:880378');
       assert.equal(postCheck.hasSystemRule, true, '未在真实请求中检测到常驻总纲');
       assert.equal(postCheck.hasWorldbookGreen, true, '提及罗德岛甲板/凯尔希后未检测到绿灯地区条目激活');
 
-      return { ok: true, detail: `断点DOM=${JSON.stringify(domDuringPause)} | 折叠条=${postCheck.hasFoldDom} | 切歌=Operation Blade` };
+      return { ok: true, detail: `断点DOM=${JSON.stringify(domDuringPause)} | 阅后即焚干净 | 切歌=Operation Blade` };
     });
 
     await s.check('3. 下一轮提示词反哺 + 真机 Swipe 重 Roll 与切回恢复', async () => {

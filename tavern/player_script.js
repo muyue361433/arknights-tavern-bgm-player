@@ -130,17 +130,33 @@
   }
 
   // ======================== 2. 确定性标签解析与选歌 ========================
-  const BGM_TAG_RE = /^\s*<bgm(?:\s+[^>]*)?>([\s\S]*?)<\/bgm>\s*/i;
+  // 支持在消息首行或前置思维链（如 <thinking>...</thinking>）之后的独立行匹配，且限单行防误伤正文
+  const BGM_TAG_RE = /(^|\r?\n)[\t ]*<bgm(?:\s+[^>]*)?>([^\r\n<]{1,160})<\/bgm>[\t ]*(?:\r?\n)?/i;
 
   function extractBgmCommand(text) {
     if (!text || typeof text !== 'string') return null;
     const m = text.match(BGM_TAG_RE);
     if (!m) return null;
+    const idx = m.index ?? 0;
+    const prefix = text.slice(0, idx);
+    const suffix = text.slice(idx + m[0].length);
+    const sep = m[1] && prefix && suffix ? m[1] : '';
+    const cleanedText = `${prefix}${sep}${suffix}`.replace(/^\r?\n+/, '');
     return {
       fullMatch: m[0],
-      rawCommand: m[1],
-      cleanedText: text.slice(m[0].length),
+      rawCommand: m[2],
+      cleanedText,
     };
+  }
+
+  function stripAllBgmTags(text) {
+    let cur = text;
+    while (true) {
+      const parsed = extractBgmCommand(cur);
+      if (!parsed) break;
+      cur = parsed.cleanedText;
+    }
+    return cur;
   }
 
   function normalizeCommandToken(raw) {
@@ -978,7 +994,7 @@
       if (typeof chunkOrFull !== 'string') return;
       if (!state.streamBuffer || chunkOrFull.startsWith(state.streamBuffer)) {
         state.streamBuffer = chunkOrFull;
-      } else if (state.streamBuffer.length < 400) {
+      } else if (state.streamBuffer.length < 4000) {
         state.streamBuffer += chunkOrFull;
       }
       const parsed = extractBgmCommand(state.streamBuffer);
@@ -1006,25 +1022,7 @@
       syncNowPlayingPrompt();
     });
 
-    function buildNormalizedBgmTag(resolved) {
-      if (!resolved) return '';
-      if (resolved.kind === 'silence' || state.isSilenced) {
-        return '<bgm mode="silence" pool="静音留白" tag="剧情骤停 · 真空静默">静音留白</bgm>';
-      }
-      const t = state.currentTrackId ? PLAYLIST_DATA.tracks[state.currentTrackId] : null;
-      if (!t) return '';
-      const mode = resolved.kind === 'silence_then_fade'
-        ? 'fade'
-        : isTrackBurstOrFallback(t, state.currentPoolName)
-        ? 'burst'
-        : 'ambient';
-      const basePool = state.currentPoolName || '单曲点播';
-      const poolLabel = resolved.kind === 'silence_then_fade' ? `留白渐入 · ${basePool}` : basePool;
-      const tagLabel = t.short_tag || '明日方舟原声曲目';
-      return `<bgm mode="${escapeHtml(mode)}" pool="${escapeHtml(poolLabel)}" tag="${escapeHtml(tagLabel)}">${escapeHtml(t.name)}</bgm>`;
-    }
-
-    // AI 回复落地：核验标签、落盘楼层快照、规范化补全原文标签供展示正则渲染
+    // AI 回复落地：核验标签、落盘楼层快照、阅后即焚彻底擦除正文内的 <bgm> 标签（避免干扰全屏前端或语义立绘匹配）
     const handleMessageReceived = async (messageId) => {
       try {
         const list = fetchChatMessages(messageId);
@@ -1039,10 +1037,7 @@
           if (resolved && state.streamTriggeredRaw !== norm) {
             applyResolvedAction(resolved);
           }
-          const normalizedTag = buildNormalizedBgmTag(resolved);
-          const updatedMessage = normalizedTag
-            ? (parsed.cleanedText ? `${normalizedTag}\n${parsed.cleanedText}` : normalizedTag)
-            : parsed.cleanedText;
+          const updatedMessage = stripAllBgmTags(text);
           const setMsgs = thFn('setChatMessages', typeof setChatMessages === 'function' ? setChatMessages : null);
           if (setMsgs && updatedMessage !== text) {
             await setMsgs(
@@ -1242,48 +1237,6 @@
         #${ROOT_DOM_ID} .ak-err {
           font-size: 11px;
           color: #ff7b72;
-        }
-        details.ak-bgm-fold,
-        details.custom-ak-bgm-fold {
-          transition: border-color 0.16s ease, background 0.16s ease;
-        }
-        details.ak-bgm-fold:hover,
-        details.custom-ak-bgm-fold:hover {
-          background: rgba(20, 26, 35, 0.94) !important;
-        }
-        details.ak-bgm-fold > summary::-webkit-details-marker,
-        details.custom-ak-bgm-fold > summary::-webkit-details-marker {
-          display: none;
-        }
-        details.ak-bgm-fold[open] .ak-bgm-arrow,
-        details.custom-ak-bgm-fold[open] .custom-ak-bgm-arrow {
-          transform: rotate(180deg);
-          display: inline-block;
-        }
-        details.ak-bgm-fold.ak-bgm-burst,
-        details.custom-ak-bgm-fold.custom-ak-bgm-burst {
-          border-left-color: #ff8b2c !important;
-        }
-        details.ak-bgm-fold.ak-bgm-burst .ak-bgm-prefix,
-        details.custom-ak-bgm-fold.custom-ak-bgm-burst .custom-ak-bgm-prefix {
-          color: #ff9f4d !important;
-        }
-        details.ak-bgm-fold.ak-bgm-fade,
-        details.custom-ak-bgm-fold.custom-ak-bgm-fade {
-          border-left-color: #7eb6d9 !important;
-        }
-        details.ak-bgm-fold.ak-bgm-fade .ak-bgm-prefix,
-        details.custom-ak-bgm-fold.custom-ak-bgm-fade .custom-ak-bgm-prefix {
-          color: #9ecae6 !important;
-        }
-        details.ak-bgm-fold.ak-bgm-silence,
-        details.custom-ak-bgm-fold.custom-ak-bgm-silence {
-          border-left-color: rgba(142, 154, 175, 0.55) !important;
-          border-left-style: dashed !important;
-        }
-        details.ak-bgm-fold.ak-bgm-silence .ak-bgm-prefix,
-        details.custom-ak-bgm-fold.custom-ak-bgm-silence .custom-ak-bgm-prefix {
-          color: #8f9aa8 !important;
         }
       `;
       pDoc.head.appendChild(style);

@@ -20,7 +20,7 @@
 ## 仓库目录速览
 
 - `dist/`：打包好的《明日方舟》成品角色卡（`arknights_bgm_card.png` / `.json`）
-- `tavern/`：播放器模板源码（`player_template.js`）、4 条局部正则（`regex_bgm_hide.json`）、打包产物及成品指南
+- `tavern/`：播放器模板源码（`player_template.js`）、3 条无痕隐藏局部正则（`regex_bgm_hide.json`）、打包产物及成品指南
 - `worldbook/`：十区世界书文本与酒馆导入文件（`worldbook_tavern.json`）
 - `data/`：精选曲库映射清单（`playlist.json`）与全量目录摘要
 - `scripts/`：曲库构建、静态音频拉取转码、角色卡脚本打包（`build_tavern_bundle.py`）、合卡导出（`build_character_card.py`）及四方审计（`audit_bundle.py`）

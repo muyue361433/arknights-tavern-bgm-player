@@ -182,13 +182,23 @@
       }
     } catch (_) {}
 
-    // 加载与 tavern/regex_bgm_hide.json 完全一致的正则做流式显示隐藏
-    let prehideRegex = /^[\s\r\n]*<bgm>[^\n<]{0,80}(?:<\/bgm>[\s\r\n]*|\r?\n|$)/i;
+    // 加载与 tavern/regex_bgm_hide.json 完全一致的展示正则做流式与落地隐藏
+    let markdownHideRegexes = [
+      /^[\t ]*<bgm(?:\s+[^>]*)?>[^\r\n<]{0,160}<\/bgm>[\t ]*(?:\r?\n)?/gim,
+      /^[\t ]*<bgm(?:\s+[^\r\n<]*)?(?:>[^\r\n<]{0,160})?(?:\r?\n|$)/gim,
+    ];
     fetch('/tavern/regex_bgm_hide.json')
       .then((r) => r.json())
       .then((cfg) => {
-        const m = cfg.findRegex.match(/^\/([\s\S]+)\/([gimsuy]*)$/);
-        if (m) prehideRegex = new RegExp(m[1], m[2]);
+        const list = Array.isArray(cfg) ? cfg : [cfg];
+        const compiled = list
+          .filter((item) => item && !item.disabled && item.markdownOnly && item.findRegex)
+          .map((item) => {
+            const m = item.findRegex.match(/^\/([\s\S]+)\/([gimsuy]*)$/);
+            return m ? { re: new RegExp(m[1], m[2]), replace: item.replaceString || '' } : null;
+          })
+          .filter(Boolean);
+        if (compiled.length) markdownHideRegexes = compiled;
       })
       .catch(() => {});
 
@@ -278,7 +288,12 @@
       chatMessages.forEach((m) => {
         const card = document.createElement('div');
         card.className = `msg ${m.role}`;
-        const displayBody = m.role === 'assistant' ? m.message.replace(prehideRegex, '') : m.message;
+        let displayBody = m.message;
+        if (m.role === 'assistant') {
+          for (const rule of markdownHideRegexes) {
+            displayBody = rule instanceof RegExp ? displayBody.replace(rule, '') : displayBody.replace(rule.re, rule.replace);
+          }
+        }
         card.innerHTML = `
           <div class="msg-meta">
             <span>#${m.message_id} · ${m.role === 'user' ? '博士 (User)' : 'AI 回复'} · swipe=${m.swipe_id}</span>
